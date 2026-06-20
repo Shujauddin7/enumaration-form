@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enumeration Form - Annexure-III</title>
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --line:#000;
+    --paper:#ffffff;
+    --bg:#e9eaee;
+    --accent:#2f5fa3;
+    --placeholder:#9a9a9a;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    padding:0;
+    background:var(--bg);
+    font-family:'Times New Roman', Georgia, serif;
+    color:var(--ink);
+  }
+
+  /* ---------- Toolbar (never printed) ---------- */
+  .toolbar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:#16213e;
+    color:#fff;
+    padding:10px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-family:Arial, Helvetica, sans-serif;
+    box-shadow:0 2px 6px rgba(0,0,0,0.25);
+  }
+  .toolbar h1{
+    font-size:15px;
+    margin:0;
+    font-weight:600;
+    letter-spacing:.2px;
+  }
+  .toolbar .sub{
+    font-size:11.5px;
+    color:#aab2c8;
+    margin-top:2px;
+  }
+  .toolbar-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:Arial, Helvetica, sans-serif;
+    font-size:12.5px;
+    border:1px solid #3a4a72;
+    background:#22335c;
+    color:#fff;
+    padding:8px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:background .15s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{background:#2c4070;}
+  .btn.primary{background:var(--accent); border-color:var(--accent);}
+  .btn.primary:hover{background:#3a6fb8;}
+  .btn.danger{background:#5c2222; border-color:#723a3a;}
+  .btn.danger:hover{background:#703030;}
+
+  .show-toolbar-fab{
+    position:fixed;
+    bottom:18px;
+    right:18px;
+    z-index:60;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:#16213e;
+    color:#fff;
+    border:1px solid #3a4a72;
+    font-family:Arial, sans-serif;
+    font-size:18px;
+    cursor:pointer;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 2px 8px rgba(0,0,0,0.35);
+  }
+  body.toolbar-hidden .toolbar{display:none;}
+  body.toolbar-hidden .show-toolbar-fab{display:flex;}
+
+  /* ---------- Page / paper ---------- */
+  .page-wrap{
+    display:flex;
+    justify-content:center;
+    padding:28px 14px 60px;
+  }
+  .paper{
+    width:100%;
+    max-width:780px;
+    background:var(--paper);
+    border:1px solid #ccc;
+    box-shadow:0 4px 18px rgba(0,0,0,0.18);
+    padding:26px 30px 34px;
+  }
+
+  .annexure{
+    text-align:right;
+    font-weight:bold;
+    text-decoration:underline;
+    font-size:14.5px;
+    margin-bottom:6px;
+  }
+  .form-title{
+    text-align:center;
+    font-weight:bold;
+    font-size:17px;
+    margin:0 0 2px;
+  }
+  .form-subtitle{
+    text-align:center;
+    font-size:12.5px;
+    margin:0 0 10px;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+  }
+  td, th{
+    border:1px solid var(--line);
+    padding:6px 7px;
+    font-size:12px;
+    vertical-align:top;
+    line-height:1.35;
+  }
+  th{
+    font-weight:bold;
+    text-align:center;
+    font-size:12px;
+  }
+
+  .top-table{ margin-bottom:14px; }
+  .top-table td{ height:120px; vertical-align:top; }
+  .top-table .desc-cell{ font-size:11.3px; }
+  .photo-cell{
+    text-align:center;
+    cursor:pointer;
+    position:relative;
+  }
+  .photo-cell .cell-label{
+    font-size:11px;
+    color:var(--ink);
+  }
+  .photo-cell .upload-hint{
+    font-size:9.5px;
+    color:var(--accent);
+    margin-top:4px;
+  }
+  .photo-cell img{
+    max-width:100%;
+    max-height:96px;
+    object-fit:contain;
+    display:block;
+    margin:4px auto 0;
+  }
+  .photo-cell input[type=file]{ display:none; }
+
+  /* editable free-text blocks inside table1 */
+  .editable-block{
+    width:100%;
+    min-height:96px;
+    outline:none;
+    font-family:inherit;
+    font-size:11.3px;
+    line-height:1.35;
+    white-space:pre-wrap;
+    word-wrap:break-word;
+  }
+  .editable-block:empty:before{
+    content:attr(data-placeholder);
+    color:var(--placeholder);
+  }
+  .editable-block:focus{ background:#fbfbe6; }
+
+  /* ---------- Mid table (DOB / Aadhaar / etc) ---------- */
+  .mid-table{ margin-bottom:14px; }
+  .mid-table td.label{
+    width:34%;
+    font-size:12px;
+  }
+  .mid-table .value-line{
+    outline:none;
+    width:100%;
+    min-height:16px;
+    font-family:inherit;
+    font-size:12px;
+  }
+  .mid-table .value-line:empty:before{
+    content:attr(data-placeholder);
+    color:var(--placeholder);
+  }
+  .mid-table .value-line:focus{ background:#fbfbe6; }
+
+  .dob-cell{ padding:3px; }
+  .dob-cell input{
+    width:100%;
+    text-align:center;
+    border:none;
+    background:transparent;
+    font-family:inherit;
+    font-size:12px;
+    padding:4px 0;
+    outline:none;
+  }
+  .dob-cell input::placeholder{ color:var(--placeholder); }
+  .dob-cell input:focus{ background:#fbfbe6; }
+
+  /* ---------- Dual elector/relative table ---------- */
+  .dual-table{ margin-bottom:14px; }
+  .dual-table th{
+    font-size:12px;
+    line-height:1.3;
+  }
+  .dual-table td.label{ font-size:12px; width:22%; }
+  .dual-table .value-line{
+    outline:none;
+    width:100%;
+    min-height:16px;
+    font-family:inherit;
+    font-size:12px;
+  }
+  .dual-table .value-line:empty:before{
+    content:attr(data-placeholder);
+    color:var(--placeholder);
+  }
+  .dual-table .value-line:focus{ background:#fbfbe6; }
+  .dual-table .num-input{
+    width:100%;
+    border:none;
+    outline:none;
+    font-family:inherit;
+    font-size:12px;
+    text-align:center;
+    background:transparent;
+  }
+  .dual-table .num-input::placeholder{ color:var(--placeholder); }
+  .dual-table .num-input:focus{ background:#fbfbe6; }
+
+  /* ---------- Declaration ---------- */
+  .declaration{
+    font-size:11.5px;
+    line-height:1.5;
+    margin:16px 0 26px;
+    text-align:justify;
+  }
+  .declaration p{ margin:0 0 6px; }
+
+  .sign-block{
+    text-align:center;
+    margin-bottom:30px;
+  }
+  .sign-line{
+    width:280px;
+    border-bottom:1px solid var(--line);
+    height:34px;
+    margin:0 auto 4px;
+  }
+  .sign-caption{
+    font-weight:bold;
+    font-size:12px;
+    line-height:1.4;
+  }
+
+  .blo-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    font-size:12px;
+    gap:20px;
+  }
+  .blo-undertaking b{ font-weight:bold; }
+  .blo-undertaking .blank{
+    display:inline-block;
+    min-width:140px;
+    border-bottom:1px solid var(--line);
+  }
+  .blo-sign{
+    font-weight:bold;
+    white-space:nowrap;
+  }
+
+  .footer-note{
+    font-family:Arial, Helvetica, sans-serif;
+    font-size:11px;
+    color:#777;
+    text-align:center;
+    margin-top:16px;
+  }
+
+  /* ---------- Print ---------- */
+  @media print{
+    .no-print{ display:none !important; }
+    body{ background:#fff; }
+    .page-wrap{ padding:0; }
+    .paper{
+      box-shadow:none;
+      border:none;
+      max-width:100%;
+      width:100%;
+      padding:8mm 10mm;
+    }
+    .editable-block:empty:before,
+    .value-line:empty:before,
+    .num-input::placeholder,
+    .dob-cell input::placeholder{
+      color:transparent !important;
+    }
+    .editable-block:focus,
+    .value-line:focus,
+    .num-input:focus,
+    .dob-cell input:focus,
+    .photo-cell{ background:transparent !important; }
+    .upload-hint{ display:none !important; }
+    @page{ size:A4; margin:8mm; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <div>
+      <h1>Enumeration Form Filler</h1>
+      <div class="sub">Annexure-III &middot; click any field to type &middot; click a photo box to add a picture</div>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn primary" onclick="window.print()">🖨️ Print / Save as PDF</button>
+      <button class="btn" onclick="hideToolbar()">🙈 Hide toolbar (for screenshot)</button>
+      <button class="btn danger" onclick="clearForm()">🗑️ Clear all fields</button>
+    </div>
+  </div>
+
+  <button class="show-toolbar-fab no-print" onclick="showToolbar()" title="Show toolbar">⚙️</button>
+
+  <div class="page-wrap">
+    <div class="paper" id="paper">
+
+      <div class="annexure">Annexure-III</div>
+      <div class="form-title">Enumeration Form</div>
+      <div class="form-subtitle">Name and contact No of BLO (pre-printed)</div>
+
+      <!-- Top table: pre-printed identity block + photos -->
+      <table class="top-table">
+        <colgroup>
+          <col style="width:20%"><col style="width:21%"><col style="width:19%"><col style="width:20%"><col style="width:20%">
+        </colgroup>
+        <tr>
+          <td>
+            <div class="editable-block" contenteditable="true" data-placeholder="Elector's Name, EPIC, Address (Pre-printed)."></div>
+          </td>
+          <td>
+            <div class="editable-block" contenteditable="true" data-placeholder="Serial No., Part No. &amp; name, AC/PC Name, State (Pre-printed)."></div>
+          </td>
+          <td class="photo-cell" onclick="document.getElementById('qrUpload').click()">
+            <span class="cell-label">QR Code</span>
+            <div class="upload-hint">(click to add)</div>
+            <img id="qrImg" style="display:none">
+            <input type="file" id="qrUpload" accept="image/*" onchange="handlePhoto(this,'qrImg')">
+          </td>
+          <td class="photo-cell" onclick="document.getElementById('oldPhotoUpload').click()">
+            <span class="cell-label">Old Photo (Pre-printed)</span>
+            <div class="upload-hint">(click to add)</div>
+            <img id="oldPhotoImg" style="display:none">
+            <input type="file" id="oldPhotoUpload" accept="image/*" onchange="handlePhoto(this,'oldPhotoImg')">
+          </td>
+          <td class="photo-cell" onclick="document.getElementById('newPhotoUpload').click()">
+            <span class="cell-label">Paste Current Photo</span>
+            <div class="upload-hint">(click to add)</div>
+            <img id="newPhotoImg" style="display:none">
+            <input type="file" id="newPhotoUpload" accept="image/*" onchange="handlePhoto(this,'newPhotoImg')">
+          </td>
+        </tr>
+      </table>
+
+      <!-- Mid table: DOB, Aadhaar, Mobile, Family details -->
+      <table class="mid-table">
+        <colgroup>
+          <col style="width:34%">
+          <col style="width:8.25%"><col style="width:8.25%"><col style="width:8.25%"><col style="width:8.25%">
+          <col style="width:8.25%"><col style="width:8.25%"><col style="width:8.25%"><col style="width:8.25%">
+        </colgroup>
+        <tr>
+          <td class="label">Date of Birth (DD/MM/YYYY)</td>
+          <td class="dob-cell"><input maxlength="1" placeholder="d" oninput="autoAdvance(event)"></td>
+          <td class="dob-cell"><input maxlength="1" placeholder="d" oninput="autoAdvance(event)"></td>
+          <td class="dob-cell"><input maxlength="1" placeholder="m" oninput="autoAdvance(event)"></td>
+          <td class="dob-cell"><input maxlength="1" placeholder="m" oninput="autoAdvance(event)"></td>
+          <td class="dob-cell"><input maxlength="1" placeholder="y" oninput="autoAdvance(event)"></td>
+          <td class="dob-cell"><input maxlength="1" placeholder="y" oninput="autoAdvance(event)"></td>
+          <td class="dob-cell"><input maxlength="1" placeholder="y" oninput="autoAdvance(event)"></td>
+          <td class="dob-cell"><input maxlength="1" placeholder="y" oninput="autoAdvance(event)"></td>
+        </tr>
+        <tr>
+          <td class="label">Aadhaar No. (Optional)</td>
+          <td colspan="8"><div class="value-line" contenteditable="true" data-placeholder=""></div></td>
+        </tr>
+        <tr>
+          <td class="label">Mobile No.</td>
+          <td colspan="8"><div class="value-line" contenteditable="true" data-placeholder=""></div></td>
+        </tr>
+        <tr>
+          <td class="label">Father's/Guardian's Name</td>
+          <td colspan="8"><div class="value-line" contenteditable="true" data-placeholder=""></div></td>
+        </tr>
+        <tr>
+          <td class="label">Father's/Guardian's EPIC No. (if available)</td>
+          <td colspan="8"><div class="value-line" contenteditable="true" data-placeholder=""></div></td>
+        </tr>
+        <tr>
+          <td class="label">Mother's Name</td>
+          <td colspan="8"><div class="value-line" contenteditable="true" data-placeholder=""></div></td>
+        </tr>
+        <tr>
+          <td class="label">Mother's EPIC No. (if available)</td>
+          <td colspan="8"><div class="value-line" contenteditable="true" data-placeholder=""></div></td>
+        </tr>
+        <tr>
+          <td class="label">Spouse's Name (if applicable)</td>
+          <td colspan="8"><div class="value-line" contenteditable="true" data-placeholder=""></div></td>
+        </tr>
+        <tr>
+          <td class="label">Spouse's EPIC No. (if available)</td>
+          <td colspan="8"><div class="value-line" contenteditable="true" data-placeholder=""></div></td>
+        </tr>
+      </table>
+
+      <!-- Dual table: Elector in last SIR / Relative in last SIR -->
+      <table class="dual-table">
+        <colgroup>
+          <col style="width:18%"><col style="width:13%"><col style="width:13%">
+          <col style="width:18%"><col style="width:13%"><col style="width:13%">
+        </colgroup>
+        <tr>
+          <th colspan="3">Details of the Elector in the Electoral Roll<br>of the last SIR</th>
+          <th colspan="3">Details of the Relative, whose name is given in<br>the previous column, in the last SIR</th>
+        </tr>
+        <tr>
+          <td class="label">Elector Name:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+          <td class="label">Name:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+        </tr>
+        <tr>
+          <td class="label">EPIC No. (if available)</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+          <td class="label">EPIC No. (if available)</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+        </tr>
+        <tr>
+          <td class="label">Relative's Name:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+          <td class="label">Relative's Name:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+        </tr>
+        <tr>
+          <td class="label">Relationship:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+          <td class="label">Relationship:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+        </tr>
+        <tr>
+          <td class="label">District:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+          <td class="label">District:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+        </tr>
+        <tr>
+          <td class="label">State:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+          <td class="label">State:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+        </tr>
+        <tr>
+          <td class="label">AC Name:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+          <td class="label">AC Name:</td>
+          <td colspan="2"><div class="value-line" contenteditable="true"></div></td>
+        </tr>
+        <tr>
+          <th>AC Number</th><th>Part No.</th><th>Sr No.</th>
+          <th>AC Number</th><th>Part No.</th><th>Sr No.</th>
+        </tr>
+        <tr>
+          <td><input class="num-input" type="text"></td>
+          <td><input class="num-input" type="text"></td>
+          <td><input class="num-input" type="text"></td>
+          <td><input class="num-input" type="text"></td>
+          <td><input class="num-input" type="text"></td>
+          <td><input class="num-input" type="text"></td>
+        </tr>
+      </table>
+
+      <div class="declaration">
+        <p>(i) The elector mentioned above, being myself/my family member, has not acquired the citizenship of any other country.</p>
+        <p>(ii) I am applying for inclusion in the Electoral Roll, and the name mentioned above, being myself/ my family member, is not included in any other Assembly Constituency/ Parliamentary Constituency.</p>
+        <p>(iii) I am aware that making the above statement or declaration in relation to this application which is false and which I know or believe to be false or do not believe to be true, is punishable under Section 31 of Representation of the People Act,1950 (43 of 1950) with imprisonment for a term which may extend to one year or with fine or with both.</p>
+      </div>
+
+      <div class="sign-block">
+        <div class="sign-line"></div>
+        <div class="sign-caption">Signature/Left Thumb Impression of Elector or<br>Any Adult Family Member (mention relationship) with date</div>
+      </div>
+
+      <div class="blo-row">
+        <div class="blo-undertaking"><b>BLO's undertaking:</b> I have verified the above details from the electoral roll(s) of the last SIR.</div>
+        <div class="blo-sign">BLO's Signature</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer-note no-print">Fill the fields, then use <b>Print / Save as PDF</b> for an exact copy, or hide the toolbar and take a screenshot.</div>
+
+<script>
+  function autoAdvance(e){
+    const input = e.target;
+    if(input.value.length >= 1){
+      const next = input.parentElement.nextElementSibling;
+      if(next){
+        const nextInput = next.querySelector('input');
+        if(nextInput) nextInput.focus();
+      }
+    }
+  }
+
+  function handlePhoto(input, imgId){
+    const file = input.files && input.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      const img = document.getElementById(imgId);
+      img.src = ev.target.result;
+      img.style.display = 'block';
+      const labelEl = img.closest('.photo-cell').querySelector('.cell-label');
+      const hintEl = img.closest('.photo-cell').querySelector('.upload-hint');
+      if(labelEl) labelEl.style.display = 'none';
+      if(hintEl) hintEl.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function hideToolbar(){
+    document.body.classList.add('toolbar-hidden');
+  }
+  function showToolbar(){
+    document.body.classList.remove('toolbar-hidden');
+  }
+
+  function clearForm(){
+    if(!confirm('Clear every field on this form? This cannot be undone.')) return;
+    document.querySelectorAll('.editable-block, .value-line').forEach(el => el.textContent = '');
+    document.querySelectorAll('.dob-cell input, .num-input').forEach(el => el.value = '');
+    document.querySelectorAll('.photo-cell img').forEach(img => { img.removeAttribute('src'); img.style.display='none'; });
+    document.querySelectorAll('.photo-cell .cell-label, .photo-cell .upload-hint').forEach(el => el.style.display = '');
+    document.querySelectorAll('.photo-cell input[type=file]').forEach(el => el.value = '');
+  }
+</script>
+</body>
+</html>

@@ -95,6 +95,86 @@
   body.toolbar-hidden .toolbar{display:none;}
   body.toolbar-hidden .show-toolbar-fab{display:flex;}
 
+  /* ---------- Instructions Card ---------- */
+  .instructions-card {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 780px;
+    width: 90%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    font-family: Arial, Helvetica, sans-serif;
+    color: #166534;
+  }
+  .instructions-card h2 {
+    margin: 0 0 15px 0;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #15803d;
+  }
+  .instructions-list {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+    line-height: 1.6;
+    font-size: 14.5px;
+  }
+  .instructions-list li {
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .instructions-list li:last-child {
+    margin-bottom: 0;
+  }
+  .instructions-list li strong {
+    color: #14532d;
+  }
+  body.toolbar-hidden .instructions-card {
+    display: none;
+  }
+  body.toolbar-hidden .upload-hint {
+    display: none;
+  }
+
+  /* ---------- Responsive adjustments ---------- */
+  @media (max-width: 768px) {
+    .toolbar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .toolbar-actions {
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .instructions-card {
+      padding: 16px;
+      margin: 15px auto;
+      width: 95%;
+    }
+    .instructions-card h2 {
+      font-size: 17px;
+    }
+    .instructions-list {
+      font-size: 13.5px;
+    }
+    .page-wrap {
+      padding: 15px 10px 40px;
+    }
+    .paper {
+      padding: 15px;
+      overflow-x: auto;
+    }
+    table {
+      min-width: 650px; /* Ensures the form layout isn't destroyed on mobile */
+    }
+  }
+
   /* ---------- Page / paper ---------- */
   .page-wrap{
     display:flex;
@@ -148,7 +228,7 @@
   }
 
   .top-table{ margin-bottom:14px; }
-  .top-table td{ height:120px; vertical-align:top; }
+  .top-table td{ height:120px; vertical-align:middle; cursor:text; }
   .top-table .desc-cell{ font-size:11.3px; }
   .photo-cell{
     text-align:center;
@@ -176,7 +256,6 @@
   /* editable free-text blocks inside table1 */
   .editable-block{
     width:100%;
-    min-height:96px;
     outline:none;
     font-family:inherit;
     font-size:11.3px;
@@ -188,7 +267,7 @@
     content:attr(data-placeholder);
     color:var(--placeholder);
   }
-  .editable-block:focus{ background:#fbfbe6; }
+  .top-table td:has(.editable-block:focus) { background:#fbfbe6; }
 
   /* ---------- Mid table (DOB / Aadhaar / etc) ---------- */
   .mid-table{ margin-bottom:14px; }
@@ -345,6 +424,16 @@
       <button class="btn" onclick="hideToolbar()">🙈 Hide toolbar (for screenshot)</button>
       <button class="btn danger" onclick="clearForm()">🗑️ Clear all fields</button>
     </div>
+  </div>
+
+  <div class="instructions-card no-print">
+    <h2>📱 How to Fill & Share</h2>
+    <ul class="instructions-list">
+      <li><span>1️⃣</span> <span><strong>Fill the form</strong> — tap/click on any box and type your details (name, DOB, Aadhaar, mobile, parents'/spouse's details, etc.)</span></li>
+      <li><span>2️⃣</span> <span><strong>Using Mobile?</strong> — Switch to "Desktop site" (tap the ⋮ three dots in Chrome &rarr; tick "Desktop site") for the best layout. If you are on a laptop, no need!</span></li>
+      <li><span>3️⃣</span> <span><strong>Hide the toolbar</strong> — tap/click the "🙈 Hide toolbar" button at the top so the buttons disappear. This also hides the "click to add" text on photo boxes automatically!</span></li>
+      <li><span>4️⃣</span> <span><strong>Take a screenshot</strong> of the filled form and send it.</span></li>
+    </ul>
   </div>
 
   <button class="show-toolbar-fab no-print" onclick="showToolbar()" title="Show toolbar">⚙️</button>
